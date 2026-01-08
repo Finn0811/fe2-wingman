@@ -36,6 +36,7 @@ class wingman:
         self.__db = db.mongodb(db_url)
         self.__db_rb = db.roadblock(self.__db)
         self.__db_vs = db.vehiclestate(self.__db)
+        self.__db_alarmobject = db.AlarmObject(self.__db)
 
         self.__ep = ep.fe2_external_interface(sender, fe2_url, fe2_sec)
         self.__ep_rb = ep.roadblock(self.__ep)
@@ -46,6 +47,8 @@ class wingman:
         self.__ep_orga_units = None
 
         self.__rb_hour_offset = 0
+        
+        self.__alarmobject_autoshare_mappings = []
 
         self.__state_lut = {
             'STATUS_0' : {'num':'0', 'icon':'\U00000030\U0000FE0F\U000020E3'},
@@ -86,6 +89,9 @@ class wingman:
 
     def run_check(self):
         self.__ep.check_connection()
+        
+    def add_alarmobject_autoshare_mappings(self, mappings:list):
+        self.__alarmobject_autoshare_mappings = mappings
 
     def run_rb_new(self):
         self.__db.check_connection()
@@ -367,3 +373,16 @@ class wingman:
             self.__ep_vs.send(units, vehicle['code'], vehicle['name'], vehicle['shortName'], source, orga, state, prestate, icon, definition, message)
 
         log.info("Run finished...")
+      
+    def run_alarmobject_autoshare(self):
+        for mapping in self.__alarmobject_autoshare_mappings:
+            source_orga = mapping['source_orga']
+            target_orgas = mapping['target_orgas']
+            alarmobjects = list(self.__db_alarmobject.get_all_for_orga(source_orga))
+            if (len(alarmobjects) == 0):
+                log.info("No alarm objects found for orga: %s" % source_orga)
+                continue
+            
+            log.info("Auto-sharing %d alarm objects from orga: %s to target orgas: %s" % (len(alarmobjects), source_orga, target_orgas))
+            for obj in alarmobjects:
+                self.__db_alarmobject.share_to_orgas(obj['_id'], target_orgas)

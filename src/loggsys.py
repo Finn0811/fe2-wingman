@@ -27,14 +27,18 @@
 import logging
 
 
-log = logging
 # use WARNING as the default log level
-log.basicConfig(format="{asctime} - {levelname:<10} - {message}", style="{", datefmt="%Y-%m-%d %H:%M:%S", level=logging.WARNING)
-log.addLevelName(logging.CRITICAL, 'ERROR')
-log.addLevelName(logging.ERROR, 'WARNING')
-log.addLevelName(logging.WARNING, 'INFO')
-log.addLevelName(logging.INFO, 'DEBUG')
+logging.basicConfig(format="{asctime} - {levelname:<10} - {message}", style="{", datefmt="%Y-%m-%d %H:%M:%S", level=logging.WARNING)
+logging.addLevelName(logging.CRITICAL, 'ERROR')
+logging.addLevelName(logging.ERROR, 'WARNING')
+logging.addLevelName(logging.WARNING, 'INFO')
+logging.addLevelName(logging.INFO, 'DEBUG')
+
+log = logging.getLogger()
 
 def log_conf_srv(path):
-    global log
-    log.basicConfig(filename=path, filemode='a', format="{asctime} - {levelname:<10} - {message}", style="{", datefmt="%Y-%m-%d %H:%M:%S", level=logging.WARNING, force=True)
+    logging.basicConfig(filename=path, filemode='a', format="{asctime} - {levelname:<10} - {message}", style="{", datefmt="%Y-%m-%d %H:%M:%S", level=logging.WARNING, force=True)
+    
+def log_conf_level(level_name):
+    level = getattr(logging, level_name, logging.WARNING)
+    logging.getLogger().setLevel(level)

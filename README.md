@@ -150,6 +150,20 @@ vehiclestate_skip_5:     false
 [opt_orga_units]
 orga_units_enable:       false
 ```
+7. Das Log-Level kann über den folgenden Parameter angepasst werden. Gültige Werte sind: `DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL`
+```
+[logging]
+level = INFO
+```
+8. Für die automatische Freigabe von Alarmobjekten können Zuordnungen zwischen Quell- und Zielorganisationen definiert werden. Jede Sektion beginnt mit `alarmobject_autoshare_` gefolgt vom Namen der Quellorganisation. Im `target` Parameter werden die Zielorganisationen als kommagetrennte Liste angegeben
+```
+[alarmobject_autoshare_Admin]
+target = Testfeuerwehr
+
+[alarmobject_autoshare_FF 112 Testort-Gemeinde]
+target = FF Ortswehr, FF Anderewehr
+```
+Es werden alle Objekte der Quellorganisation an die Zielorganisationen freigegeben.
 
 ### Einheitenkennung
 Wird für die Verarbeitung eine Standardeinheit verwendet, kann dieser Abschnitt übersprungen werden.

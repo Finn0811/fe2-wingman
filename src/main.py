@@ -30,7 +30,7 @@ import schedule
 import configparser
 
 from exceptions import *
-from loggsys import log
+from loggsys import log, log_conf_level
 import wingman as wm
 import version
 
@@ -51,9 +51,13 @@ config_file = os.path.join(config_path, 'config.ini')
 
 config.read(config_file)
 
+# Configure logging level from config
+log_level = config.get('logging', 'level', fallback='WARNING').upper()
+log_conf_level(log_level)
+
 if not len(config.sections()):
-     log.critical("Can't open configuration file from 'data/config.ini'!")
-     exit()
+    log.critical("Can't open configuration file from 'data/config.ini'!")
+    exit()
 
 env_db_url = config['server']['db_url']
 
@@ -138,7 +142,16 @@ if env_opt_vehicle:
         wingman.get_state_5(False)
 
     scheduler.every(5).seconds.do(wingman.run_vs_new)
+    
+mappings = []
+for section in config.sections():
+    if section.startswith('alarmobject_autoshare_'):
+        source_orga = section.replace('alarmobject_autoshare_', '')
+        target_orgas = [x.strip() for x in config.get(section, 'target').split(',')]
+        mappings.append({'source_orga': source_orga, 'target_orgas': target_orgas})
 
+wingman.add_alarmobject_autoshare_mappings(mappings)
+scheduler.every(1).minutes.do(wingman.run_alarmobject_autoshare)
 
 while True:
     try:

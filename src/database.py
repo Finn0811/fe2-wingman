@@ -226,3 +226,29 @@ class vehiclestate:
             ret.append(uname)
 
         return ret
+
+
+class AlarmObject:
+    def __init__(self, db_host):
+        self.__host = db_host.get_host()
+        self.__table = self.__host['de_alamos_fe2']['alarmObject']
+        
+    def get_all_for_orga(self, orga_name):
+        ret = self.__table.find({'parent' : {'$eq': orga_name}}).sort({'timestamp': 1})
+        return ret
+
+    def share_to_orgas(self, alarmobject_id, target_orgas:list):
+        alarmobject = self.__table.find_one({'_id': alarmobject_id})
+        if not alarmobject:
+            log.error('Alarm object %s not found!' % alarmobject_id)
+            return False
+
+        shared_organisations = alarmobject.get('usersWithAccess', [])
+        to_share = [orga for orga in target_orgas if orga not in shared_organisations]
+        if not to_share:
+            log.info('Nothing to share, all target organisations already have access to alarm object %s' % alarmobject['name'])
+            return True
+        
+        log.warning('Sharing alarm object %s to orgas: %s' % (alarmobject['name'], target_orgas))
+        self.__table.update_one({'_id' : {'$eq': alarmobject_id}}, {'$set': {'usersWithAccess': alarmobject['usersWithAccess'] + to_share}})
+        return True
