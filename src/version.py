@@ -25,7 +25,7 @@
 
 __name__ = 'FE2 Wingman'
 __discr__ = 'Wingman for the ALAMOS FE2 Server'
-__date__ = 'Oct. 2025'
+__date__ = 'Jan. 2026'
 
-__num__ = {'major':0, 'minor':2, 'patch':2}
+__num__ = {'major':0, 'minor':3, 'patch':0}
 __str__ = 'v%d.%d.%d' % (__num__['major'], __num__['minor'], __num__['patch'])
