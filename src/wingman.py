@@ -377,8 +377,12 @@ class wingman:
     def run_alarmobject_autoshare(self):
         for mapping in self.__alarmobject_autoshare_mappings:
             source_orga = mapping['source_orga']
+            source_id = mapping['source_id']
             target_orgas = mapping['target_orgas']
-            alarmobjects = list(self.__db_alarmobject.get_all_for_orga(source_orga))
+            if source_id:
+                alarmobjects = list(self.__db_alarmobject.get_all_for_orga_id(source_id))
+            else:
+              alarmobjects = list(self.__db_alarmobject.get_all_for_orga(source_orga))
             if (len(alarmobjects) == 0):
                 log.info("No alarm objects found for orga: %s" % source_orga)
                 continue

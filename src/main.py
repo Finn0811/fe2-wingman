@@ -147,8 +147,9 @@ mappings = []
 for section in config.sections():
     if section.startswith('alarmobject_autoshare_'):
         source_orga = section.replace('alarmobject_autoshare_', '')
+        source_id = config.get(section, 'source_id', fallback=None)
         target_orgas = [x.strip() for x in config.get(section, 'target').split(',')]
-        mappings.append({'source_orga': source_orga, 'target_orgas': target_orgas})
+        mappings.append({'source_orga': source_orga, 'source_id': source_id, 'target_orgas': target_orgas})
 
 wingman.add_alarmobject_autoshare_mappings(mappings)
 scheduler.every(1).minutes.do(wingman.run_alarmobject_autoshare)

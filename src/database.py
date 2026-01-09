@@ -236,6 +236,10 @@ class AlarmObject:
     def get_all_for_orga(self, orga_name):
         ret = self.__table.find({'parent' : {'$eq': orga_name}}).sort({'timestamp': 1})
         return ret
+      
+    def get_all_for_orga_id(self, orga_id):
+        ret = self.__table.find({'parentId' : {'$eq': orga_id}}).sort({'timestamp': 1})
+        return ret
 
     def share_to_orgas(self, alarmobject_id, target_orgas:list):
         alarmobject = self.__table.find_one({'_id': alarmobject_id})
